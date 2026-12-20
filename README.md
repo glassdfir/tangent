@@ -13,8 +13,9 @@ Start with one idea in the middle and branch out. Every node can carry markdown 
 - Undo and redo (`⌘Z` / `⌘⇧Z`) for everything, notes included
 - Save as a `.tangent.json` map file, export a markdown outline or a PNG image
 - Open a map file or any markdown file: headings become the branches and the text under each heading becomes its notes, so a markdown export opens straight back up
+- Drag the divider beside the notes to make the column wider or narrower (double-click resets it)
 - Light and dark themes
-- **Download** saves Tangent as one HTML file to run offline
+- **Download** (top right) saves Tangent as one HTML file to run locally, offline
 
 **Live:** https://jon.glass/tangent/
 

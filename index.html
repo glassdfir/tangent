@@ -57,9 +57,12 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
 .check { display: inline-block; width: 16px; color: var(--accent); }
 
 /* Layout */
-#layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--side); min-height: 0; }
-#layout.nonotes { grid-template-columns: minmax(0, 1fr) 0; }
-#layout.nonotes #side { display: none; }
+#layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 5px var(--side); min-height: 0; }
+#layout.nonotes { grid-template-columns: minmax(0, 1fr) 0 0; }
+#layout.nonotes #side, #layout.nonotes #split { display: none; }
+#split { cursor: col-resize; background: var(--line); touch-action: none; }
+#split:hover, #split.drag { background: var(--accent); }
+body.resizing { cursor: col-resize; user-select: none; }
 
 /* Canvas */
 #stage { position: relative; overflow: hidden; cursor: default; touch-action: none; outline: none;
@@ -95,7 +98,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
 #toast.show { opacity: 1; }
 
 /* Notes panel */
-#side { background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+#side { background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .side-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); }
 .side-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 #noteTitle { font-weight: 600; font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
@@ -134,6 +137,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
     </a>
     <a class="suite-link" href="/tools/">jon.glass / Tools</a>
     <div class="actions">
+      <a class="btn" id="downloadApp" href="index.html" download="tangent.html" title="Download Tangent as a single file to run locally, offline"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</a>
       <div class="menu" id="mapMenu">
         <button class="btn" type="button" data-menu>Map ▾</button>
         <div class="menu-list">
@@ -143,8 +147,6 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
           <div class="menu-sep"></div>
           <button type="button" data-act="auto"><span class="check" id="autoMark"></span>Auto layout</button>
           <button type="button" data-act="tidy">Tidy up now</button>
-          <div class="menu-sep"></div>
-          <button type="button" data-act="download">Download Tangent <span class="k">to run offline</span></button>
         </div>
       </div>
       <div class="menu" id="exportMenu">
@@ -174,6 +176,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
       <div id="dropHint" hidden>Drop a .json map or a .md outline to open it</div>
     </main>
 
+    <div id="split" title="Drag to resize the notes. Double-click to reset."></div>
     <aside id="side">
       <div class="side-head">
         <div class="side-label">Notes for</div>
@@ -849,14 +852,6 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
     c.toBlob(blob => blob ? download(slug() + '.png', blob) : toast('The map is too big to export as one image.'), 'image/png');
   }
 
-  async function downloadSelf() {
-    try {
-      const res = await fetch(location.href.split(/[?#]/)[0], { cache: 'no-store' });
-      if (!res.ok) throw new Error();
-      download('tangent.html', new Blob([await res.text()], { type: 'text/html' }));
-    } catch (e) { toast('Download only works when Tangent is served from a website. Save this page instead.'); }
-  }
-
   // ---------- Sample ----------
   function sampleMap() {
     const tree = ['Odd sign-in on FILE-01', 'Started from an EDR alert at **02:14 UTC**.\n\nGoal: decide if this is a real intrusion before the morning shift.', [
@@ -901,7 +896,6 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
     sample() { const snap = JSON.stringify(map); loadMap(sampleMap(), true); undoStack = [snap]; updateUndoButtons(); },
     auto() { prefs.auto = !prefs.auto; savePrefs(); updateAuto(); if (prefs.auto) change(() => {}); toast(prefs.auto ? 'Auto layout on: the map tidies itself as you go.' : 'Auto layout off: nodes stay where you drag them.'); },
     tidy() { const s = JSON.stringify(map); pushUndo(s); layout(); render(); save(); },
-    download: downloadSelf,
     save: saveFile,
     md() { download(slug() + '.md', new Blob([toMarkdown()], { type: 'text/markdown' })); },
     png: exportPNG,
@@ -919,7 +913,27 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
   function applyTheme() { document.documentElement.dataset.theme = prefs.theme; }
   $('#themeBtn').onclick = () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; savePrefs(); applyTheme(); };
 
+  // ---------- Notes column: drag the divider to resize ----------
+  const split = $('#split');
+  const setSide = w => document.documentElement.style.setProperty('--side', w + 'px');
+  split.addEventListener('pointerdown', e => {
+    e.preventDefault(); split.setPointerCapture(e.pointerId);
+    split.classList.add('drag'); document.body.classList.add('resizing');
+    const move = ev => { prefs.side = Math.round(Math.min(Math.max(240, innerWidth - ev.clientX), Math.max(300, innerWidth - 320))); setSide(prefs.side); };
+    const up = () => {
+      split.classList.remove('drag'); document.body.classList.remove('resizing');
+      split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); split.removeEventListener('pointercancel', up);
+      savePrefs();
+    };
+    split.addEventListener('pointermove', move); split.addEventListener('pointerup', up); split.addEventListener('pointercancel', up);
+  });
+  split.addEventListener('dblclick', () => { delete prefs.side; savePrefs(); document.documentElement.style.removeProperty('--side'); });
+
+  // Download links to this very page, so a saved tangent.html can be downloaded again.
+  $('#downloadApp').href = location.href.split('#')[0].split('?')[0];
+
   // ---------- Start ----------
+  if (prefs.side) setSide(Math.max(240, prefs.side));
   applyTheme(); updateAuto();
   if (!prefs.notes) { $('#layout').classList.add('nonotes'); $('#notesBtn').classList.remove('on'); }
   const params = new URLSearchParams(location.search);
