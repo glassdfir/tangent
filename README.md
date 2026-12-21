@@ -8,9 +8,13 @@ Start with one idea in the middle and branch out. Every node can carry markdown 
 
 - `Tab` adds a child, `Enter` adds a sibling, `Space` or double-click renames, `Delete` removes, arrows move around
 - Drag a node onto another to move it (and everything under it) there; drag up or down to reorder
-- Markdown notes: headings, **bold**, *italic*, `code`, lists, `- [ ]` tasks, links, quotes, code blocks and tables. Images are never loaded, and raw HTML is shown as text
+- Collapse a branch with the badge on its outer edge or `/`; a collapsed branch shows how many ideas it holds. **Map → Collapse to main branches** and **Expand everything** do the whole map at once
+- Find (`⌘F`) searches names and notes, opening any collapsed branch that hides a match
+- Markdown notes: headings, **bold**, *italic*, `code`, lists, `- [ ]` tasks (tick them right in Preview), links, quotes, code blocks and tables. Images are never loaded, and raw HTML is shown as text
 - Auto layout (Map → Auto layout) keeps it tidy; switch it off for free placement, then **Tidy up now** whenever you want
 - Undo and redo (`⌘Z` / `⌘⇧Z`) for everything, notes included
+- Keep as many maps as you like: **Map → Your maps** lists them. New map and opening a file add a map instead of replacing one
+- Two tabs on the same map stay in step: a change in one shows up in the other (Undo gets your version back)
 - Save as a `.tangent.json` map file, export a markdown outline or a PNG image
 - Open a map file or any markdown file: headings become the branches and the text under each heading becomes its notes, so a markdown export opens straight back up
 - Drag the divider beside the notes to make the column wider or narrower (double-click resets it)
@@ -21,7 +25,7 @@ Start with one idea in the middle and branch out. Every node can carry markdown 
 
 Links: `?sample=1` opens the sample map.
 
-A single self-contained page with no build step. Open `index.html` or serve the folder over HTTPS. Nothing leaves your browser: the current map is saved in this browser's local storage, so export a map file for anything you want to keep or share.
+A single self-contained page with no build step. Open `index.html` or serve the folder over HTTPS. Nothing leaves your browser: your maps are saved in this browser's local storage, so export a map file for anything you want to keep or share.
 
 ## License
 
