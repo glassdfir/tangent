@@ -9,12 +9,17 @@ Start with one idea in the middle and branch out. Every node can carry markdown 
 - `Tab` adds a child, `Enter` adds a sibling, `Space` or double-click renames, `Delete` removes, arrows move around
 - Drag a node onto another to move it (and everything under it) there; drag up or down to reorder
 - Collapse a branch with the badge on its outer edge or `/`; a collapsed branch shows how many ideas it holds. **Map → Collapse to main branches** and **Expand everything** do the whole map at once
+- Link any two ideas, even on different branches: press `L` (or **Link to…**), then pick the other one. Links are dotted lines with an optional label; click one to jump to its far end
+- Focus on one branch (`B`) to see only that part of the map. `Esc` or **Show whole map** goes back
+- Mark an idea confirmed, suspected, ruled out or to do (`1` to `4`, `0` clears it), and filter by status in Find
 - Find (`⌘F`) searches names and notes, opening any collapsed branch that hides a match
+- The **Tasks** tab (`T`) lists every `- [ ]` task on the map. Tick them there, or click an idea's name to go to it
 - Markdown notes: headings, **bold**, *italic*, `code`, lists, `- [ ]` tasks (tick them right in Preview), links, quotes, code blocks and tables. Images are never loaded, and raw HTML is shown as text
 - Auto layout (Map → Auto layout) keeps it tidy; switch it off for free placement, then **Tidy up now** whenever you want
 - Undo and redo (`⌘Z` / `⌘⇧Z`) for everything, notes included
 - Keep as many maps as you like: **Map → Your maps** lists them. New map and opening a file add a map instead of replacing one
 - Two tabs on the same map stay in step: a change in one shows up in the other (Undo gets your version back)
+- **Export → Back up all maps** saves every map in one file, and **Map → Open file…** restores it. Restoring never overwrites: a map that has changed since comes back as a copy
 - Save as a `.tangent.json` map file, export a markdown outline or a PNG image
 - Open a map file or any markdown file: headings become the branches and the text under each heading becomes its notes, so a markdown export opens straight back up
 - Paste (`⌘V`) a bulleted list, a markdown table or cells from a spreadsheet to add them under the selected idea, or use **Map → Add a file under this idea** for `.csv`, `.tsv`, `.md` and `.txt`. In a table, the first row is the header, the first column names each idea and the other columns become its notes. Up to 1,000 ideas at a time
@@ -40,7 +45,7 @@ print("https://jon.glass/tangent/#data=" + quote(table, safe="") + "&name=Hosts"
 
 Everything after the `#` stays in the browser and is not sent to the server. It can still end up in browser history and in any app you paste the link into. Some apps cut long links, so use a file for big maps.
 
-A single self-contained page with no build step. Open `index.html` or serve the folder over HTTPS. Nothing leaves your browser. Your maps are saved in this browser's local storage, so export a map file for anything you want to keep or share.
+A single self-contained page with no build step. Open `index.html` or serve the folder over HTTPS. Nothing leaves your browser. Your maps are saved in this browser's local storage, so export a map file or back up all maps for anything you want to keep.
 
 ## License
 

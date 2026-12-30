@@ -100,8 +100,45 @@ body.resizing { cursor: col-resize; user-select: none; }
 #zoomPct { min-width: 46px; text-align: center; color: var(--muted); font-size: 12px; }
 #dropHint { position: absolute; inset: 12px; border: 2px dashed var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center;
   font-size: 15px; background: rgba(76, 141, 255, 0.08); pointer-events: none; }
-#find { position: absolute; left: 12px; top: 12px; display: flex; gap: 4px; align-items: center; background: var(--panel); border: 1px solid var(--line-2);
-  border-radius: 8px; padding: 4px; box-shadow: var(--shadow); z-index: 5; }
+#tops { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 5; pointer-events: none; }
+#tops > * { pointer-events: auto; max-width: 100%; }
+#crumbs, #linkBar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 4px 6px 4px 10px; box-shadow: var(--shadow); font-size: 12px; }
+#linkBar { border-color: var(--info); }
+#crumbs .c { background: none; border: 0; padding: 2px 3px; color: var(--accent); cursor: pointer; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#crumbs .btn, #linkBar .btn { padding: 2px 8px; margin-left: 6px; }
+#findSt { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 4px; }
+#edges .xl .line { stroke: var(--info); stroke-width: 1.8; stroke-dasharray: 2 6; opacity: 0.6; }
+#edges .xl.on .line, #edges .xl:hover .line { opacity: 1; stroke-width: 2.6; }
+#edges .xl .hitline { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+#edges .xl text { font: 11px var(--sans); fill: var(--text); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.node.dim { opacity: 0.25; }
+.node[data-st] .txt::before { font-weight: 700; margin-right: 5px; }
+.node[data-st="confirmed"] .txt::before { content: "✓"; color: var(--ok); }
+.node[data-st="suspected"] .txt::before { content: "?"; color: var(--warn); }
+.node[data-st="ruledout"] .txt::before { content: "✕"; color: var(--danger); }
+.node[data-st="todo"] .txt::before { content: "○"; color: var(--accent); }
+.node[data-st="ruledout"] .txt { color: var(--muted); text-decoration: line-through; }
+.node[data-st="ruledout"] .txt::before { display: inline-block; }
+#ideaTools { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+#ideaTools .row { display: flex; flex-wrap: wrap; gap: 4px; }
+#ideaTools .btn { padding: 2px 8px; font-size: 12px; }
+#stRow { gap: 3px !important; }
+#stRow .btn { padding: 2px 6px; font-size: 11.5px; }
+#xlinks { display: flex; flex-direction: column; gap: 4px; max-height: 130px; overflow: auto; }
+#xlinks:empty { display: none; }
+#xlinks .xrow { display: flex; align-items: center; gap: 4px; }
+#xlinks .go { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 2px 0; color: var(--accent); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xlinks input { width: 46%; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; font-size: 12px; outline: none; }
+#xlinks input:focus { border-color: var(--accent); }
+#xlinks .x { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 5px; }
+#xlinks .x:hover { color: var(--danger); }
+#taskList { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px 12px; }
+#taskList .who { display: block; background: none; border: 0; padding: 0; margin: 12px 0 2px; font-weight: 600; color: var(--accent); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+#taskList .t { display: flex; gap: 4px; margin: 3px 0; }
+#taskList .t.done { color: var(--muted); }
+#taskBar { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
+#find { display: flex; gap: 4px; align-items: center; background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: 8px; padding: 4px; box-shadow: var(--shadow); flex-wrap: wrap; }
 #findQ { width: 220px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; outline: none; }
 #findQ:focus { border-color: var(--accent); }
 #findCount { min-width: 54px; text-align: center; color: var(--muted); font-size: 12px; }
@@ -139,6 +176,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   font: 12.5px/1.55 var(--mono); outline: none; }
 #noteText:focus { border-color: var(--accent); }
 #notePreview { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px 12px; }
+.keys summary { cursor: pointer; color: var(--text); }
 .keys { flex: none; border-top: 1px solid var(--line); padding: 10px 14px; color: var(--muted); font-size: 11.5px; line-height: 1.9; }
 
 /* Rendered markdown */
@@ -195,6 +233,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
           <button type="button" data-act="save">Map file (.json) <span class="k">⌘S</span></button>
           <button type="button" data-act="md">Markdown outline (.md)</button>
           <button type="button" data-act="png">Image (.png)</button>
+          <div class="menu-sep"></div>
+          <button type="button" data-act="backup">Back up all maps</button>
         </div>
       </div>
       <button class="btn icon" type="button" id="undoBtn" title="Undo (⌘Z)">↶</button>
@@ -213,12 +253,17 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
         <button class="btn icon" type="button" id="zoomIn" title="Zoom in">+</button>
         <button class="btn" type="button" id="fitBtn" title="Fit the whole map (F)">Fit</button>
       </div>
+      <div id="tops">
+      <div id="crumbs" hidden></div>
+      <div id="linkBar" hidden role="status"></div>
       <div id="find" hidden role="search">
         <input id="findQ" type="search" placeholder="Find in names and notes" aria-label="Find in names and notes" spellcheck="false">
+        <select id="findSt" aria-label="Filter by status"><option value="">Any status</option><option value="confirmed">✓ Confirmed</option><option value="suspected">? Suspected</option><option value="ruledout">✕ Ruled out</option><option value="todo">○ To do</option><option value="none">No status</option></select>
         <span id="findCount"></span>
         <button class="btn" type="button" id="findPrev" title="Previous (Shift+Enter)">↑</button>
         <button class="btn" type="button" id="findNext" title="Next (Enter)">↓</button>
         <button class="btn" type="button" id="findClose" title="Close (Esc)">✕</button>
+      </div>
       </div>
       <div id="dropHint" hidden>Drop a .json map, a .md outline or a .csv table to open it</div>
     </main>
@@ -226,28 +271,45 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     <div id="split" title="Drag to resize the notes. Double-click to reset."></div>
     <aside id="side">
       <div class="side-head">
-        <div class="side-label">Notes for</div>
+        <div class="side-label" id="sideLabel">Notes for</div>
         <div id="noteTitle"></div>
+        <div id="ideaTools">
+          <div class="row" id="stRow" role="group" aria-label="Status">
+            <button class="btn" type="button" data-st="confirmed" title="Confirmed (1)">✓ Confirmed</button>
+            <button class="btn" type="button" data-st="suspected" title="Suspected (2)">? Suspected</button>
+            <button class="btn" type="button" data-st="ruledout" title="Ruled out (3)">✕ Ruled out</button>
+            <button class="btn" type="button" data-st="todo" title="To do (4)">○ To do</button>
+          </div>
+          <div class="row">
+            <button class="btn" type="button" id="linkBtn" title="Link this idea to another one (L)">Link to…</button>
+            <button class="btn" type="button" id="focusBtn" title="Show only this branch (B)">Focus on this branch</button>
+          </div>
+          <div id="xlinks"></div>
+        </div>
       </div>
       <div class="tabs">
         <button class="tab" type="button" data-tab="write">Write</button>
         <button class="tab" type="button" data-tab="preview">Preview</button>
+        <button class="tab" type="button" data-tab="tasks">Tasks <span id="taskCount"></span></button>
       </div>
       <textarea id="noteText" spellcheck="true" placeholder="Markdown notes for this idea.&#10;&#10;**bold**, *italic*, `code`, - lists, - [ ] tasks, [links](https://…), &gt; quotes, ``` code blocks ```"></textarea>
       <div id="notePreview" class="md" hidden></div>
-      <div class="keys">
+      <div id="taskList" class="md" hidden></div>
+      <details class="keys" id="keys" open>
+        <summary>Shortcuts</summary>
         <kbd>Tab</kbd> new child · <kbd>Enter</kbd> new sibling · <kbd>Space</kbd> or double-click to rename<br>
-        <kbd>Del</kbd> remove · arrows move around · <kbd>/</kbd> collapse or expand · <kbd>N</kbd> notes · <kbd>⌘F</kbd> find · <kbd>F</kbd> fit · <kbd>⌘Z</kbd> undo<br>
+        <kbd>Del</kbd> remove · arrows move around · <kbd>/</kbd> collapse or expand · <kbd>N</kbd> notes · <kbd>T</kbd> tasks · <kbd>⌘F</kbd> find · <kbd>F</kbd> fit · <kbd>⌘Z</kbd> undo<br>
+        <kbd>L</kbd> link to another idea · <kbd>B</kbd> focus on a branch · <kbd>1</kbd>–<kbd>4</kbd> status, <kbd>0</kbd> clears it<br>
         <kbd>⌘V</kbd> pastes a list or table under the selected idea<br>
         Drag a node onto another to move it there. Scroll to pan, pinch or <kbd>⌘</kbd>-scroll to zoom.
-      </div>
+      </details>
     </aside>
   </div>
 
   <dialog id="mapsDlg" aria-labelledby="mapsTitle">
-    <div class="dlg-head"><h2 id="mapsTitle">Your maps</h2><button class="btn" type="button" id="mapsNew">New map</button><button class="btn icon" type="button" id="mapsClose" title="Close">✕</button></div>
+    <div class="dlg-head"><h2 id="mapsTitle">Your maps</h2><button class="btn" type="button" data-act="backup">Back up all</button><button class="btn" type="button" id="mapsNew">New map</button><button class="btn icon" type="button" id="mapsClose" title="Close">✕</button></div>
     <ul id="mapsList"></ul>
-    <div class="dlg-foot">Maps live in this browser only. Export a map file (⌘S) to back one up or move it.</div>
+    <div class="dlg-foot" id="mapsNote" role="status"></div>
   </dialog>
   <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,.csv,.tsv" hidden>
   <input type="file" id="addIn" accept=".md,.markdown,.txt,.csv,.tsv" hidden>
@@ -282,6 +344,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   let undoStack = [], redoStack = [];
   const els = {}, sizes = {};
   let hidden = new Set();
+  let focusId = null;  // the branch being shown on its own; a view setting, not part of the map
+  let linkFrom = null; // the idea a new link starts from, while its other end is being picked
+  const STATUS = { confirmed: ['✓', '--ok'], suspected: ['?', '--warn'], ruledout: ['✕', '--danger'], todo: ['○', '--accent'] };
+  const LINKS_MAX = 500;
 
   const $ = s => document.querySelector(s);
   const stage = $('#stage'), world = $('#world'), edgesSvg = $('#edges');
@@ -326,6 +392,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   function restore(json) {
     map = JSON.parse(json);
     if (!sel || !map.nodes[sel]) sel = map.root;
+    if (findOpen) collectHits();
     save(); render();
   }
   function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(map)); restore(undoStack.pop()); updateUndoButtons(); }
@@ -335,9 +402,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   // Every change to the map goes through here: snapshot, change, lay out, save, draw.
   function change(fn, snapshot) {
     pushUndo(snapshot);
+    const f = focusId && N(focusId), at = f && [f.x, f.y];
     const out = fn();
+    if (map.links) map.links = map.links.filter(l => map.nodes[l.a] && map.nodes[l.b]);
+    if (findOpen) collectHits();
     render();
     if (prefs.auto) { layout(); render(); }
+    // Tidying the whole map can move a focused branch, so keep it still on screen.
+    if (f && focusId && !drag) { view.x -= (N(focusId).x - at[0]) * view.k; view.y -= (N(focusId).y - at[1]) * view.k; applyView(); }
     save();
     return out;
   }
@@ -356,15 +428,18 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     if (n.id !== map.root) return n.kids.slice().sort(byY);
     return [...n.kids.filter(k => side(N(k)) > 0).sort(byY), ...n.kids.filter(k => side(N(k)) < 0).sort(byY)];
   }
-  // Nodes under a collapsed branch: kept in the map, just not drawn.
+  // Nodes under a collapsed branch, or outside the focused one: kept in the map, just not drawn.
   function hiddenSet() {
-    const h = new Set();
-    for (const n of Object.values(map.nodes)) if (n.fold && n.kids.length) for (const s of subtree(n.id)) if (s !== n.id) h.add(s);
+    if (focusId && !map.nodes[focusId]) focusId = null;
+    const start = focusId || map.root, h = new Set(Object.keys(map.nodes));
+    (function show(id) { h.delete(id); if (!N(id).fold || id === start) N(id).kids.forEach(show); })(start);
     return h;
   }
+  // The idea itself if it is drawn, else the collapsed branch it sits in, else null.
+  function shownAs(id) { let n = N(id); while (n && hidden.has(n.id)) n = N(n.parent); return n ? n.id : null; }
   function toggleFold(id, want) {
     const n = map.nodes[id];
-    if (!n || id === map.root || !n.kids.length) return;
+    if (!n || id === map.root || id === focusId || !n.kids.length) return;
     const v = want ?? !n.fold;
     if (!!n.fold === v) return;
     change(() => { if (v) n.fold = true; else delete n.fold; });
@@ -389,7 +464,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   }
   function addSibling(id) {
     const n = N(id);
-    if (!n.parent) return addChild(id);
+    if (!n.parent || id === focusId) return addChild(id);
     const p = N(n.parent), d = side(n);
     const h = (sizes[id] || { h: 34 }).h + GAPY + 6;
     for (const k of p.kids) if (k !== id && side(N(k)) === d && N(k).y > n.y) shiftSubtree(k, 0, h);
@@ -457,7 +532,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 
   function render() {
     hidden = hiddenSet();
-    if (sel && hidden.has(sel)) { let n = N(sel); while (hidden.has(n.id)) n = N(n.parent); sel = n.id; }
+    if (sel && hidden.has(sel)) sel = shownAs(sel) || focusId || map.root;
+    if (linkFrom && !map.nodes[linkFrom]) linkFrom = null;
     for (const id in els) if (!map.nodes[id]) { els[id].remove(); delete els[id]; delete sizes[id]; }
     for (const n of Object.values(map.nodes)) {
       let el = els[n.id];
@@ -467,13 +543,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
         el.innerHTML = '<span class="txt"></span>';
         world.append(el); els[n.id] = el;
       }
-      el.className = 'node' + (n.id === map.root ? ' root' : '') + (n.id === sel ? ' sel' : '') + (n.note.trim() ? ' has-note' : '') + (hits.has(n.id) ? ' hit' : '');
+      el.className = 'node' + (n.id === map.root ? ' root' : '') + (n.id === sel ? ' sel' : '') + (n.note.trim() ? ' has-note' : '') + (hits.has(n.id) ? ' hit' : findOpen && findSt.value ? ' dim' : '');
+      if (n.status) el.dataset.st = n.status; else delete el.dataset.st;
       el.hidden = hidden.has(n.id);
       if (editing !== n.id) el.querySelector('.txt').textContent = n.text || ' ';
       el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
       el.style.setProperty('--bc', branchColor(n.id));
       el.querySelectorAll('.add, .fold').forEach(b => b.remove());
-      if (n.kids.length && n.id !== map.root) {
+      if (n.kids.length && n.id !== map.root && n.id !== focusId) {
         const f = document.createElement('button'), count = subtree(n.id).length - 1;
         f.type = 'button'; f.className = 'fold ' + (side(n) > 0 ? 'r' : 'l') + (n.fold ? '' : ' open');
         f.textContent = n.fold ? count : '\u2212';
@@ -493,6 +570,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     for (const id in els) if (!els[id].hidden) sizes[id] = { w: els[id].offsetWidth, h: els[id].offsetHeight };
     drawEdges();
     renderSide();
+    renderBars();
   }
 
   function edgePath(p, c) {
@@ -509,7 +587,32 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       const w = n.parent === map.root ? 2.5 : 2;
       out += `<path d="M${x1} ${y1} C${a} ${b} ${c} ${d} ${x2} ${y2}" stroke="${branchColor(n.id)}" stroke-width="${w}"/>`;
     }
+    for (const l of shownLinks()) {
+      out += `<g class="xl${l.a === sel || l.b === sel ? ' on' : ''}"><path class="hitline" data-link="${l.i}" d="${l.d}"><title>Jump to the other end</title></path><path class="line" d="${l.d}"/>`
+        + (l.label ? `<text x="${l.mx}" y="${l.my}">${esc(l.label)}</text>` : '') + '</g>';
+    }
     edgesSvg.innerHTML = out;
+  }
+  // Cross-links as curves between the ideas, or between the collapsed branches holding them.
+  function shownLinks() {
+    const out = [];
+    (map.links || []).forEach((l, i) => {
+      const a = shownAs(l.a), b = shownAs(l.b);
+      if (!a || !b || a === b) return;
+      const p = N(a), q = N(b), dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+      let ox, oy;
+      if (Math.abs(dx) < Math.abs(dy)) {
+        // Stacked ideas: swing out past the boxes between them, away from the centre.
+        const wide = Math.max(sizes[a]?.w || 100, sizes[b]?.w || 100) / 2;
+        ox = (side(p) || side(q)) * Math.max(2 * (wide + 26), Math.min(len * 0.4, 260)); oy = 0;
+      } else {
+        const off = Math.min(110, len * 0.22), up = dx > 0 ? 1 : -1; // otherwise arch over the top
+        ox = up * dy / len * off; oy = -up * dx / len * off;
+      }
+      const cx = (p.x + q.x) / 2 + ox, cy = (p.y + q.y) / 2 + oy;
+      out.push({ i, a: l.a, b: l.b, label: l.label, p, q, cx, cy, mx: (p.x + 2 * cx + q.x) / 4, my: (p.y + 2 * cy + q.y) / 4, d: `M${p.x} ${p.y} Q${cx} ${cy} ${q.x} ${q.y}` });
+    });
+    return out;
   }
 
   // ---------- Selection, renaming ----------
@@ -517,9 +620,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     if (!id || !map.nodes[id]) return;
     const changed = id !== sel;
     sel = id;
-    if (changed) tab = N(id).note.trim() ? 'preview' : 'write';
+    if (changed && tab !== 'tasks') tab = N(id).note.trim() ? 'preview' : 'write';
     render();
-    ensureVisible(id);
+    ensureVisible(sel);
   }
 
   let finishEdit = null; // saves the rename in progress, for when the map changes under it
@@ -590,29 +693,155 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     select(kids[0]);
   }
 
+  // ---------- Jumping, cross-links, focus, status ----------
+  // Go to an idea wherever it is: leave a focused branch that doesn't hold it, open what is collapsed, centre it.
+  function goTo(id) {
+    if (!map.nodes[id]) return;
+    let opened = false;
+    if (focusId && !subtree(focusId).includes(id)) { focusId = null; opened = true; }
+    for (let n = N(id); n.parent && n.id !== focusId; ) { n = N(n.parent); if (n.fold) { delete n.fold; opened = true; } }
+    if (opened) { render(); if (prefs.auto) layout(); save(); }
+    select(id);
+    const r = stage.getBoundingClientRect(), n = N(id);
+    view.x = r.width / 2 - n.x * view.k; view.y = r.height / 2 - n.y * view.k; applyView();
+  }
+  const oneLine = t => String(t).replace(/\s+/g, ' ').trim() || 'Untitled';
+  function startLink() {
+    if (Object.keys(map.nodes).length < 2) { toast('Add another idea first, then link to it.'); return; }
+    linkFrom = sel; render(); stage.focus({ preventScroll: true });
+  }
+  function endLink(id) {
+    const a = linkFrom; linkFrom = null;
+    if (!a || !id || a === id) { render(); return; }
+    if ((map.links || []).some(l => (l.a === a && l.b === id) || (l.a === id && l.b === a))) toast('Those two are already linked.');
+    else if ((map.links || []).length >= LINKS_MAX) toast(`A map can hold ${LINKS_MAX} links.`);
+    else { change(() => { (map.links = map.links || []).push({ a, b: id, label: '' }); }); toast('Linked. Name the link in the side panel if you like.'); }
+    select(a);
+  }
+  function setFocus(id) {
+    if (!id || id === map.root) { if (!focusId) { if (id) toast('Pick a branch to focus on. The central idea already shows everything.'); return; } focusId = null; }
+    else {
+      const n = N(id);
+      if (!n.kids.length) { toast('There is nothing under this idea to focus on.'); return; }
+      focusId = id; sel = id;
+      if (n.fold) { delete n.fold; render(); if (prefs.auto) layout(); save(); }
+    }
+    render(); fit(); stage.focus({ preventScroll: true });
+  }
+  function setStatus(st) {
+    if (!sel) return;
+    const n = N(sel), v = n.status === st ? '' : st;
+    if ((n.status || '') === v) return;
+    change(() => { if (v) n.status = v; else delete n.status; });
+  }
+  function renderBars() {
+    const box = $('#crumbs'), bar = $('#linkBar');
+    box.hidden = !focusId; box.textContent = '';
+    if (focusId) {
+      const path = []; for (let n = N(focusId); n; n = N(n.parent)) path.unshift(n);
+      path.forEach((n, i) => {
+        if (i) box.append(' › ');
+        const last = i === path.length - 1, c = document.createElement(last ? 'strong' : 'button');
+        c.textContent = oneLine(n.text).slice(0, 60);
+        if (!last) { c.type = 'button'; c.className = 'c'; c.onclick = () => setFocus(n.id); }
+        box.append(c);
+      });
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = 'Show whole map'; x.title = 'Esc'; x.onclick = () => setFocus(null);
+      box.append(x);
+    }
+    bar.hidden = !linkFrom; bar.textContent = '';
+    if (linkFrom) {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = 'Cancel'; x.onclick = () => { linkFrom = null; render(); stage.focus({ preventScroll: true }); };
+      bar.append(`Linking from “${oneLine(N(linkFrom).text).slice(0, 60)}”. Click the other idea, or move with the arrows and press Enter.`, x);
+    }
+  }
+  function renderIdeaTools(n) {
+    document.querySelectorAll('#stRow [data-st]').forEach(b => { const on = !!n && n.status === b.dataset.st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('#focusBtn').textContent = focusId && focusId === sel ? 'Show whole map' : 'Focus on this branch';
+    $('#focusBtn').disabled = !n || n.id === map.root || !n.kids.length;
+    const box = $('#xlinks');
+    if (box.dataset.for === sel && box.contains(document.activeElement) && document.activeElement.matches('input')) return; // a label is being typed
+    box.textContent = ''; box.dataset.for = sel || '';
+    if (!n) return;
+    for (const l of map.links || []) {
+      if (l.a !== n.id && l.b !== n.id) continue;
+      const other = l.a === n.id ? l.b : l.a, name = oneLine(N(other).text);
+      const row = document.createElement('div'); row.className = 'xrow';
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = '↔ ' + name; go.title = 'Go to ' + name;
+      go.onclick = () => { goTo(other); stage.focus({ preventScroll: true }); };
+      const inp = document.createElement('input'); inp.value = l.label; inp.maxLength = 80; inp.placeholder = 'Label'; inp.setAttribute('aria-label', 'Label for the link to ' + name);
+      inp.onchange = () => { if (!(map.links || []).includes(l) || inp.value.trim() === l.label) return; pushUndo(); l.label = inp.value.trim(); drawEdges(); save(); };
+      inp.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (e.key === 'Escape') inp.value = l.label; stage.focus({ preventScroll: true }); } };
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.title = 'Remove this link'; x.setAttribute('aria-label', 'Remove the link to ' + name);
+      x.onclick = () => { change(() => { map.links = map.links.filter(k => k !== l); }); stage.focus({ preventScroll: true }); };
+      row.append(go, inp, x); box.append(row);
+    }
+  }
+  document.querySelectorAll('#stRow [data-st]').forEach(b => { b.onclick = () => setStatus(b.dataset.st); });
+  $('#linkBtn').onclick = startLink;
+  $('#focusBtn').onclick = () => setFocus(focusId === sel ? null : sel);
+
   // ---------- Notes panel ----------
   function renderSide() {
     const n = sel && map.nodes[sel];
-    $('#noteTitle').textContent = n ? n.text : '';
+    const tasks = tab === 'tasks';
+    $('#sideLabel').textContent = tasks ? 'Tasks in' : 'Notes for';
+    $('#noteTitle').textContent = tasks ? R().text : n ? n.text : '';
+    $('#ideaTools').hidden = tasks;
+    renderIdeaTools(n);
+    $('#taskList').hidden = !tasks;
+    renderTasks();
     if (document.activeElement !== noteText) noteText.value = n ? n.note : '';
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     noteText.hidden = tab !== 'write';
     notePreview.hidden = tab !== 'preview';
     if (tab === 'preview') { taskNo = 0; notePreview.innerHTML = n && n.note.trim() ? md(n.note) : '<p class="muted">No notes yet. Switch to Write to add some.</p>'; taskNo = null; }
   }
-  function toggleTask(el) {
-    const n = sel && map.nodes[sel]; if (!n) return;
-    const lines = n.note.replace(/\r\n?/g, '\n').split('\n'), i = taskLine(lines, +el.dataset.task);
-    if (i < 0) return;
-    const nth = +el.dataset.task;
+  function toggleTask(id, nth) {
+    const n = map.nodes[id]; if (!n) return;
+    const lines = n.note.replace(/\r\n?/g, '\n').split('\n'), t = scanTasks(lines)[nth];
+    if (!t) return;
     pushUndo();
-    lines[i] = lines[i].replace(/\[([ xX])\]/, (m, c) => c === ' ' ? '[x]' : '[ ]');
+    lines[t.line] = lines[t.line].replace(/\[([ xX])\]/, (m, c) => c === ' ' ? '[x]' : '[ ]');
     n.note = lines.join('\n');
     save(); renderSide();
-    notePreview.querySelector(`[data-task="${nth}"]`)?.focus({ preventScroll: true });
   }
-  notePreview.addEventListener('click', e => { const t = e.target.closest('.task[data-task]'); if (t) toggleTask(t); });
-  notePreview.addEventListener('keydown', e => { const t = e.target.closest('.task[data-task]'); if (t && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggleTask(t); } });
+  function onTask(box, idOf) {
+    const hit = e => {
+      const t = e.target.closest('.task[data-task]'); if (!t) return;
+      const id = idOf(t), nth = +t.dataset.task;
+      e.preventDefault(); e.stopPropagation(); // Space must not also rename the idea
+      toggleTask(id, nth);
+      [...box.querySelectorAll(`.task[data-task="${nth}"]`)].find(x => idOf(x) === id)?.focus({ preventScroll: true });
+    };
+    box.addEventListener('click', hit);
+    box.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') hit(e); });
+  }
+  onTask(notePreview, () => sel);
+  // Every task on the map in one list, grouped by the idea it belongs to.
+  function renderTasks() {
+    let open = 0, done = 0, html = '';
+    for (const id of visualOrder()) {
+      const n = N(id); if (!/\[[ xX]\]/.test(n.note)) continue;
+      let rows = '';
+      scanTasks(n.note.replace(/\r\n?/g, '\n').split('\n')).forEach((t, i) => {
+        if (t.on) done++; else open++;
+        if (tab !== 'tasks' || (t.on && !prefs.doneTasks)) return;
+        rows += `<div class="t${t.on ? ' done' : ''}"><span class="task" data-id="${esc(id)}" data-task="${i}" role="checkbox" tabindex="0" aria-checked="${t.on}">${t.on ? '☑' : '☐'}</span><span>${inline(t.text)}</span></div>`;
+      });
+      if (rows) html += `<button type="button" class="who" data-go="${esc(id)}" title="Go to this idea">${esc(oneLine(n.text))}</button>${rows}`;
+    }
+    $('#taskCount').textContent = open || '';
+    if (tab !== 'tasks') return;
+    const bar = `<div id="taskBar"><span>${open} open, ${done} done</span>${done ? `<button type="button" class="btn" data-done>${prefs.doneTasks ? 'Hide done' : 'Show done'}</button>` : ''}</div>`;
+    $('#taskList').innerHTML = bar + (html || `<p class="muted">${open + done ? 'Nothing left to do.' : 'No tasks yet. Write <code>- [ ] something</code> in any note and it shows up here.'}</p>`);
+  }
+  onTask($('#taskList'), t => t.dataset.id);
+  $('#taskList').addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) { goTo(go.dataset.go); stage.focus({ preventScroll: true }); }
+    else if (e.target.closest('[data-done]')) { prefs.doneTasks = !prefs.doneTasks; savePrefs(); renderTasks(); }
+  });
   let noteSnap = null;
   noteText.addEventListener('focus', () => { noteSnap = JSON.stringify(map); });
   noteText.addEventListener('input', () => {
@@ -620,6 +849,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     if (noteSnap) { pushUndo(noteSnap); noteSnap = null; }
     N(sel).note = noteText.value;
     els[sel].classList.toggle('has-note', !!noteText.value.trim());
+    renderTasks();
     save();
   });
   noteText.addEventListener('keydown', e => { if (e.key === 'Escape') { noteText.blur(); stage.focus(); } });
@@ -643,15 +873,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
   const TASK = /^\[([ xX])\]\s+(.*)$/;
   let taskNo = null; // counts tasks while rendering a note, so a click can find its line; null inside quotes
-  // The line of the nth task in a note, found by the same rules the renderer uses (fenced code and quotes skipped).
-  function taskLine(lines, nth) {
-    let fence = false, k = 0, m;
-    for (let i = 0; i < lines.length; i++) {
-      if (/^```/.test(lines[i])) { fence = !fence; continue; }
-      if (fence || /^>/.test(lines[i])) continue;
-      if ((m = lines[i].match(LIST)) && TASK.test(m[3]) && k++ === nth) return i;
-    }
-    return -1;
+  // The tasks in a note, found by the same rules the renderer uses (fenced code and quotes skipped).
+  function scanTasks(lines) {
+    const out = []; let fence = false, m, t;
+    lines.forEach((l, i) => {
+      if (/^```/.test(l)) { fence = !fence; return; }
+      if (fence || /^>/.test(l)) return;
+      if ((m = l.match(LIST)) && (t = m[3].match(TASK))) out.push({ line: i, on: t[1] !== ' ', text: t[2] });
+    });
+    return out;
   }
   function listHtml(items) {
     let html = '';
@@ -720,7 +950,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   let drag = null;
   stage.addEventListener('pointerdown', e => {
     if (e.button !== 0 && e.button !== 1) return;
-    if (e.target.closest('#zoom, #find') || e.target.closest('textarea.edit')) return;
+    if (e.target.closest('#zoom, #tops') || e.target.closest('textarea.edit')) return;
+    const xl = e.button === 0 && e.target.closest('[data-link]');
+    if (xl) {
+      e.preventDefault(); stage.focus({ preventScroll: true });
+      const l = map.links[+xl.dataset.link];
+      goTo(l.b === sel ? l.a : l.b);
+      return;
+    }
+    if (linkFrom && e.button === 0 && e.target.closest('.node')) { e.preventDefault(); stage.focus({ preventScroll: true }); endLink(e.target.closest('.node').dataset.id); return; }
     const fb = e.target.closest('.fold');
     if (fb) {
       e.preventDefault();
@@ -830,7 +1068,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); redo(); return; }
     if (mod || e.altKey || !sel) return;
-    if (e.target.closest('button, a') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.target.closest('button, a, summary') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.key === 'Tab' && e.target.closest('#side, #topbar, #tops, #zoom')) return; // Tab moves between controls there
+    if (linkFrom && e.key === 'Enter') { e.preventDefault(); endLink(sel); return; }
     switch (e.key) {
       case 'Tab': e.preventDefault(); addAndEdit(() => addChild(sel)); break;
       case 'Enter': e.preventDefault(); addAndEdit(() => addSibling(sel)); break;
@@ -838,11 +1078,21 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       case 'Delete': case 'Backspace': e.preventDefault(); removeNode(sel); break;
       case 'ArrowUp': case 'ArrowDown': case 'ArrowLeft': case 'ArrowRight': e.preventDefault(); nav(e.key); break;
       case 'f': case 'F': fit(); break;
+      case 'l': case 'L': e.preventDefault(); startLink(); break;
+      case 'b': case 'B': e.preventDefault(); setFocus(focusId === sel ? null : sel); break;
+      case 't': case 'T': e.preventDefault(); if (!prefs.notes) toggleNotes(); tab = tab === 'tasks' ? 'preview' : 'tasks'; renderSide(); break;
+      case '1': case '2': case '3': case '4': setStatus(Object.keys(STATUS)[e.key - 1]); break;
+      case '0': setStatus(''); break;
       case '/': e.preventDefault(); toggleFold(sel); break;
       case 'n': case 'N': e.preventDefault(); if (!prefs.notes) toggleNotes(); tab = 'write'; renderSide(); noteText.focus(); break;
       case '+': case '=': zoomCenter(1.2); break;
       case '-': zoomCenter(1 / 1.2); break;
-      case 'Escape': closeMenus(); if (findOpen) closeFind(); break;
+      case 'Escape': 
+        if (document.querySelector('.menu.open')) closeMenus();
+        else if (linkFrom) { linkFrom = null; render(); }
+        else if (findOpen) closeFind();
+        else if (focusId) setFocus(null);
+        break;
     }
   });
 
@@ -863,6 +1113,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       const n = N(id);
       out += '#'.repeat(Math.min(d + 1, 6)) + ' ' + n.text.replace(/\s*\n\s*/g, ' ') + '\n\n';
       if (n.note.trim()) out += n.note.trim() + '\n\n';
+      const extra = [];
+      if (n.status) extra.push('> Status: ' + { confirmed: 'Confirmed', suspected: 'Suspected', ruledout: 'Ruled out', todo: 'To do' }[n.status]);
+      for (const l of map.links || []) if (l.a === id) extra.push(`> Linked to: ${oneLine(N(l.b).text)}${l.label ? ` (${l.label})` : ''}`);
+      if (extra.length) out += extra.join('\n') + '\n\n';
       for (const k of sortedKids(n)) walk(k, d + 1);
     })(map.root, 0);
     return out;
@@ -877,6 +1131,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       const n = m.nodes[id] || {};
       nodes[id] = { id, text: String(n.text ?? ''), note: String(n.note ?? ''), x: +n.x || 0, y: +n.y || 0, parent: null, kids: Array.isArray(n.kids) ? n.kids.map(String) : [] };
       if (n.fold === true) nodes[id].fold = true;
+      if (Object.hasOwn(STATUS, n.status)) nodes[id].status = n.status;
     }
     const root = String(m.root), seen = new Set([root]), q = [root];
     while (q.length) {
@@ -885,7 +1140,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       for (const k of n.kids) { nodes[k].parent = n.id; q.push(k); }
     }
     for (const id of Object.keys(nodes)) if (!seen.has(id)) delete nodes[id];
-    return { v: 1, root, nodes };
+    const out = { v: 1, root, nodes }, pairs = new Set(), links = [];
+    for (const l of Array.isArray(m.links) ? m.links : []) {
+      const a = String(l && l.a), b = String(l && l.b), key = [a, b].sort().join('\n');
+      if (a === b || !seen.has(a) || !seen.has(b) || pairs.has(key) || links.length >= LINKS_MAX) continue;
+      pairs.add(key); links.push({ a, b, label: String(l.label ?? '').slice(0, 80) });
+    }
+    if (links.length) out.links = links;
+    return out;
   }
 
   // Headings become the branches, the text under each heading becomes its notes.
@@ -923,6 +1185,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     if (map && curId) { if (curId !== id && isBlank(map)) { clearTimeout(saveTimer); saveTimer = null; removeStored(curId); } else if (saveTimer) writeNow(); }
     curId = id; prefs.cur = id; savePrefs();
     if (findOpen) closeFind();
+    focusId = null; linkFrom = null;
     loadMap(m, relayout);
     writeNow();
   }
@@ -1070,8 +1333,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       if (n.note) o.note = n.note;
       if (n.kids.length) o.kids = n.kids.map(k => short.get(k));
       if (n.fold) o.fold = true;
+      if (n.status) o.status = n.status;
     }
-    const json = JSON.stringify({ app: 'tangent', v: 1, map: { v: 1, root: short.get(map.root), nodes } });
+    const links = (map.links || []).map(l => ({ a: short.get(l.a), b: short.get(l.b), label: l.label }));
+    const json = JSON.stringify({ app: 'tangent', v: 1, map: { v: 1, root: short.get(map.root), nodes, ...(links.length ? { links } : {}) } });
     const u8 = new Uint8Array(await (await pump(json, new CompressionStream('deflate-raw'))).arrayBuffer());
     let bin = '';
     for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode(...u8.subarray(i, i + 8192));
@@ -1139,7 +1404,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     }
     let m;
     const looksJson = /\.json$/i.test(name || '') || /^\s*\{/.test(text);
-    if (looksJson) m = validMap(JSON.parse(text));
+    if (looksJson) {
+      const j = JSON.parse(text);
+      if (j && j.app === 'tangent-backup') { restoreBackup(j); return; }
+      m = validMap(j);
+    }
     else m = fromMarkdown(text, name);
     switchTo(uid(), m, !looksJson);
     toast('Opened ' + (name || 'map') + ' as a new map. Your other maps are under Map → Your maps.');
@@ -1179,6 +1448,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       ctx.strokeStyle = color(n.id); ctx.lineWidth = n.parent === map.root ? 2.5 : 2;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(a, bb, cc, d, x2, y2); ctx.stroke();
     }
+    for (const l of shownLinks()) {
+      ctx.save(); ctx.strokeStyle = v('--info'); ctx.lineWidth = 1.8; ctx.setLineDash([2, 6]);
+      ctx.beginPath(); ctx.moveTo(l.p.x, l.p.y); ctx.quadraticCurveTo(l.cx, l.cy, l.q.x, l.q.y); ctx.stroke(); ctx.setLineDash([]);
+      if (l.label) { ctx.font = `11px ${sans}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = v('--bg'); ctx.strokeText(l.label, l.mx, l.my); ctx.fillStyle = v('--text'); ctx.fillText(l.label, l.mx, l.my); }
+      ctx.restore();
+    }
     for (const n of Object.values(map.nodes)) {
       if (hidden.has(n.id)) continue;
       const s = sizes[n.id], root = n.id === map.root, x = n.x - s.w / 2, y = n.y - s.h / 2;
@@ -1191,9 +1466,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       ctx.strokeStyle = root ? v('--accent') : v('--line-2'); ctx.lineWidth = root ? 2 : 1; ctx.stroke();
       const fs = root ? 16 : 13, lh = fs * 1.45, padX = root ? 18 : 12;
       ctx.font = `${root ? 700 : 400} ${fs}px ${sans}`;
-      ctx.fillStyle = v('--text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = v(n.status === 'ruledout' ? '--muted' : '--text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const lines = [];
-      for (const para of n.text.split('\n')) {
+      for (const para of ((n.status ? STATUS[n.status][0] + ' ' : '') + n.text).split('\n')) {
         let line = '';
         for (const w of para.split(/\s+/)) {
           const t = line ? line + ' ' + w : w;
@@ -1240,6 +1515,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       if (sub) build(id, sub, d);
     });
     tree[2].forEach((k, i) => build(m.root, [k], i < 2 ? 1 : -1));
+    const by = t => Object.values(m.nodes).find(n => n.text === t);
+    by('Security.evtx').status = 'confirmed'; by('Prefetch').status = 'todo'; by('Is 203.0.113.45 ours?').status = 'suspected';
+    m.links = [{ a: by('Accounts').id, b: by('Who owns svc_backup?').id, label: 'svc_backup' }, { a: by('Security.evtx').id, b: by('Is 203.0.113.45 ours?').id, label: 'same address' }];
     return m;
   }
 
@@ -1295,7 +1573,54 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       mapsList.append(li);
     }
   }
-  function showMaps() { renderMaps(); mapsDlg.showModal(); }
+  function showMaps(note) {
+    renderMaps();
+    $('#mapsNote').textContent = typeof note === 'string' ? note : `Maps live in this browser only, so clearing its data deletes them. ${prefs.backup ? 'Last full backup: ' + ago(prefs.backup) + '.' : 'You have not backed them up yet.'} Open file… restores a backup.`;
+    if (!mapsDlg.open) mapsDlg.showModal();
+  }
+  function readStored(id) { try { return validMap(store.get(mapKey(id), null)); } catch (e) { return null; } }
+  function backupAll() {
+    writeNow();
+    const maps = []; let bad = 0;
+    for (const e of readIndex()) { const m = readStored(e.id); if (m) maps.push({ id: e.id, updated: e.updated, map: m }); else bad++; }
+    if (!maps.length) { toast('There are no maps to back up.'); return; }
+    const now = new Date(), p2 = n => String(n).padStart(2, '0');
+    download(`tangent-backup-${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}.json`, new Blob([JSON.stringify({ app: 'tangent-backup', v: 1, saved: now.toISOString(), maps }, null, 1)], { type: 'application/json' }));
+    prefs.backup = Date.now(); savePrefs();
+    const msg = `Backed up ${maps.length} map${maps.length === 1 ? '' : 's'}.${bad ? ` ${bad} could not be read and ${bad === 1 ? 'is' : 'are'} not in the file.` : ''}`;
+    if (mapsDlg.open) showMaps(msg); else toast(msg);
+  }
+  // Adds what is missing. A map that differs from the one here comes back as a copy, so nothing is overwritten.
+  function restoreBackup(b) {
+    writeNow();
+    const have = new Map(readIndex().map(e => [e.id, JSON.stringify(readStored(e.id))])), same = new Set(have.values());
+    let added = 0, copies = 0, kept = 0, bad = 0, full = 0;
+    for (const e of Array.isArray(b.maps) ? b.maps : []) {
+      let m; try { m = validMap(e.map); } catch (err) { bad++; continue; }
+      if (same.has(JSON.stringify(m))) { kept++; continue; }
+      let id = /^[a-z0-9]{1,20}$/i.test(e.id) ? e.id : uid();
+      const clash = have.has(id);
+      if (clash) {
+        id = uid(); m.nodes[m.root].text += ' (from backup)';
+        if (same.has(JSON.stringify(m))) { kept++; continue; }
+      }
+      const json = JSON.stringify(m);
+      if (!store.set(mapKey(id), m)) { full++; continue; }
+      const idx = readIndex();
+      idx.push({ id, title: oneLine(N2(m).text).slice(0, 80), count: Object.keys(m.nodes).length, updated: +e.updated || Date.now() });
+      if (!store.set(INDEX, idx.sort((x, y) => y.updated - x.updated))) { try { localStorage.removeItem(mapKey(id)); } catch (err) {} full++; continue; }
+      have.set(id, json); same.add(json);
+      if (clash) copies++; else added++;
+    }
+    const parts = [];
+    if (added) parts.push(`${added} restored`);
+    if (copies) parts.push(`${copies} changed since the backup, so added as ${copies === 1 ? 'a copy' : 'copies'}`);
+    if (kept) parts.push(`${kept} already here`);
+    if (bad) parts.push(`${bad} unreadable`);
+    if (full) parts.push(`${full} did not fit in this browser’s storage`);
+    showMaps('Backup: ' + (parts.join(', ') || 'no maps in that file') + '.');
+  }
+  const N2 = m => m.nodes[m.root];
   $('#mapsClose').onclick = () => mapsDlg.close();
   $('#mapsNew').onclick = () => { mapsDlg.close(); newBlank(); };
   mapsDlg.addEventListener('click', e => { if (e.target === mapsDlg) mapsDlg.close(); });
@@ -1322,43 +1647,44 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   });
 
   // ---------- Find ----------
-  const findBox = $('#find'), findQ = $('#findQ');
+  const findBox = $('#find'), findQ = $('#findQ'), findSt = $('#findSt');
   let findOpen = false, hits = new Set(), hitOrder = [], hitAt = -1;
   function visualOrder() { const out = []; (function walk(id) { out.push(id); for (const k of sortedKids(N(id))) walk(k); })(map.root); return out; }
+  function collectHits() {
+    const q = findQ.value.trim().toLowerCase(), st = findSt.value;
+    hitOrder = q || st ? visualOrder().filter(id => {
+      const n = N(id);
+      return (!st || (n.status || 'none') === st) && (!q || (n.text + '\n' + n.note).toLowerCase().includes(q));
+    }) : [];
+    hits = new Set(hitOrder); hitAt = hitOrder.indexOf(sel);
+    updateFindCount();
+  }
   function runFind(jump) {
-    const q = findQ.value.trim().toLowerCase();
-    hitOrder = q ? visualOrder().filter(id => (N(id).text + '\n' + N(id).note).toLowerCase().includes(q)) : [];
-    hits = new Set(hitOrder);
-    const cur = hitOrder.indexOf(sel);
-    hitAt = cur >= 0 ? cur : -1;
+    collectHits();
     if (jump && hitOrder.length && hitAt < 0) return gotoHit(0);
-    render(); updateFindCount();
+    render();
   }
   function updateFindCount() {
-    $('#findCount').textContent = !findQ.value.trim() ? '' : hitOrder.length ? `${hitAt + 1 || '–'} of ${hitOrder.length}` : 'none';
+    $('#findCount').textContent = !findQ.value.trim() && !findSt.value ? '' : hitOrder.length ? `${hitAt + 1 || '–'} of ${hitOrder.length}` : 'none';
   }
   function gotoHit(i) {
     if (!hitOrder.length) return;
     hitAt = (i + hitOrder.length) % hitOrder.length;
-    const id = hitOrder[hitAt];
-    let opened = false;
-    for (let n = N(id); n.parent; ) { n = N(n.parent); if (n.fold) { delete n.fold; opened = true; } }
-    if (opened) { render(); if (prefs.auto) layout(); save(); }
-    select(id);
-    const r = stage.getBoundingClientRect(), n = N(id);
-    view.x = r.width / 2 - n.x * view.k; view.y = r.height / 2 - n.y * view.k; applyView();
+    goTo(hitOrder[hitAt]);
     updateFindCount();
   }
   function openFind() {
     findOpen = true; findBox.hidden = false;
     findQ.focus(); findQ.select();
-    if (findQ.value) runFind(false);
+    if (findQ.value || findSt.value) runFind(false);
   }
   function closeFind() {
-    findOpen = false; findBox.hidden = true; hits = new Set(); hitOrder = [];
+    findOpen = false; findBox.hidden = true; hits = new Set(); hitOrder = []; findSt.value = '';
     render(); stage.focus({ preventScroll: true });
   }
   findQ.addEventListener('input', () => runFind(true));
+  findSt.addEventListener('change', () => runFind(true));
+  findSt.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); } });
   findQ.addEventListener('keydown', e => {
     e.stopPropagation();
     if (e.key === 'Enter') { e.preventDefault(); gotoHit(hitAt + (e.shiftKey ? -1 : 1)); }
@@ -1398,6 +1724,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
       fit();
     },
     link: copyLink,
+    backup: backupAll,
     save: saveFile,
     md() { download(slug() + '.md', new Blob([toMarkdown()], { type: 'text/markdown' })); },
     png: exportPNG,
@@ -1412,6 +1739,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
     $('#notesBtn').classList.toggle('on', prefs.notes);
   }
   $('#notesBtn').onclick = toggleNotes;
+  $('#keys').open = prefs.keys !== false;
+  $('#keys').addEventListener('toggle', () => { prefs.keys = $('#keys').open; savePrefs(); });
   function applyTheme() { document.documentElement.dataset.theme = prefs.theme; }
   $('#themeBtn').onclick = () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; savePrefs(); applyTheme(); };
 
