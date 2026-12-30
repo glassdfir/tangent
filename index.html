@@ -107,9 +107,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 #findCount { min-width: 54px; text-align: center; color: var(--muted); font-size: 12px; }
 #find .btn { padding: 3px 8px; }
 .node.hit { box-shadow: 0 0 0 2px var(--warn); }
-dialog#mapsDlg { width: min(520px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 64px)); padding: 0; background: var(--panel); color: var(--text);
+dialog { width: min(520px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 64px)); padding: 0; background: var(--panel); color: var(--text);
   border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow); }
-dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .dlg-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .dlg-head h2 { font-size: 15px; margin: 0; flex: 1; }
 #mapsList { list-style: none; margin: 0; padding: 6px; overflow: auto; max-height: 420px; }
@@ -122,6 +122,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 #mapsList .del { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px 10px; border-radius: 6px; }
 #mapsList .del:hover { color: var(--danger); background: var(--panel-2); }
 .dlg-foot { padding: 10px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+#linkOut { display: block; width: calc(100% - 28px); margin: 14px; padding: 8px 10px; resize: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; font: 12px/1.5 var(--mono); word-break: break-all; }
 #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line-2); padding: 7px 14px;
   border-radius: 8px; box-shadow: var(--shadow); opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 100; }
 #toast.show { opacity: 1; }
@@ -174,7 +175,8 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
         <div class="menu-list">
           <button type="button" data-act="new">New map</button>
           <button type="button" data-act="maps">Your maps…</button>
-          <button type="button" data-act="open">Open file… <span class="k">.json or .md</span></button>
+          <button type="button" data-act="open">Open file… <span class="k">.json .md .csv</span></button>
+          <button type="button" data-act="addFile">Add a file under this idea…</button>
           <button type="button" data-act="sample">Open the sample map</button>
           <div class="menu-sep"></div>
           <button type="button" data-act="find">Find… <span class="k">⌘F</span></button>
@@ -189,6 +191,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
       <div class="menu" id="exportMenu">
         <button class="btn" type="button" data-menu>Export ▾</button>
         <div class="menu-list">
+          <button type="button" data-act="link">Copy link to this map</button>
           <button type="button" data-act="save">Map file (.json) <span class="k">⌘S</span></button>
           <button type="button" data-act="md">Markdown outline (.md)</button>
           <button type="button" data-act="png">Image (.png)</button>
@@ -217,7 +220,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
         <button class="btn" type="button" id="findNext" title="Next (Enter)">↓</button>
         <button class="btn" type="button" id="findClose" title="Close (Esc)">✕</button>
       </div>
-      <div id="dropHint" hidden>Drop a .json map or a .md outline to open it</div>
+      <div id="dropHint" hidden>Drop a .json map, a .md outline or a .csv table to open it</div>
     </main>
 
     <div id="split" title="Drag to resize the notes. Double-click to reset."></div>
@@ -235,6 +238,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
       <div class="keys">
         <kbd>Tab</kbd> new child · <kbd>Enter</kbd> new sibling · <kbd>Space</kbd> or double-click to rename<br>
         <kbd>Del</kbd> remove · arrows move around · <kbd>/</kbd> collapse or expand · <kbd>N</kbd> notes · <kbd>⌘F</kbd> find · <kbd>F</kbd> fit · <kbd>⌘Z</kbd> undo<br>
+        <kbd>⌘V</kbd> pastes a list or table under the selected idea<br>
         Drag a node onto another to move it there. Scroll to pan, pinch or <kbd>⌘</kbd>-scroll to zoom.
       </div>
     </aside>
@@ -245,7 +249,13 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
     <ul id="mapsList"></ul>
     <div class="dlg-foot">Maps live in this browser only. Export a map file (⌘S) to back one up or move it.</div>
   </dialog>
-  <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt" hidden>
+  <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,.csv,.tsv" hidden>
+  <input type="file" id="addIn" accept=".md,.markdown,.txt,.csv,.tsv" hidden>
+  <dialog id="linkDlg" aria-labelledby="linkTitle">
+    <div class="dlg-head"><h2 id="linkTitle">Copy this link</h2><button class="btn icon" type="button" id="linkClose" title="Close">✕</button></div>
+    <textarea id="linkOut" readonly rows="6" aria-label="Link to this map"></textarea>
+    <div class="dlg-foot">Your browser blocked copying. The link is selected, so press ⌘C or Ctrl+C.</div>
+  </dialog>
   <div id="toast" role="status"></div>
 
 <script>
@@ -512,6 +522,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
     ensureVisible(id);
   }
 
+  let finishEdit = null; // saves the rename in progress, for when the map changes under it
   function startEdit(id) {
     if (!id || editing) return;
     select(id);
@@ -526,7 +537,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
     let done = false;
     const finish = (keep, then) => {
       if (done) return; done = true;
-      editing = null;
+      editing = null; finishEdit = null;
       const span = document.createElement('span'); span.className = 'txt'; ta.replaceWith(span);
       const val = ta.value.replace(/\s+$/, '').replace(/^\s+/, '');
       if (keep && val && val !== n.text) change(() => { n.text = val; });
@@ -534,6 +545,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
       stage.focus({ preventScroll: true });
       if (then) then();
     };
+    finishEdit = () => finish(true);
     ta.addEventListener('input', fit);
     ta.addEventListener('blur', () => finish(true));
     ta.addEventListener('keydown', e => {
@@ -810,10 +822,10 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 
   // ---------- Keyboard ----------
   document.addEventListener('keydown', e => {
-    if (editing || mapsDlg.open) return;
+    if (editing || document.querySelector('dialog[open]')) return;
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (mod && k === 's') { e.preventDefault(); saveFile(); return; }
-    if (mod && k === 'f' && !mapsDlg.open) { e.preventDefault(); openFind(); return; }
+    if (mod && k === 'f') { e.preventDefault(); openFind(); return; }
     if (e.target.matches('input, textarea, select')) return;
     if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); redo(); return; }
@@ -907,6 +919,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
   function isBlank(m) { const ns = Object.values(m.nodes); return ns.length === 1 && ns[0].text === 'Central idea' && !ns[0].note.trim(); }
   function removeStored(id) { try { localStorage.removeItem(mapKey(id)); } catch (e) {} store.set(INDEX, readIndex().filter(e => e.id !== id)); }
   function switchTo(id, m, relayout) {
+    if (finishEdit) finishEdit();
     if (map && curId) { if (curId !== id && isBlank(map)) { clearTimeout(saveTimer); saveTimer = null; removeStored(curId); } else if (saveTimer) writeNow(); }
     curId = id; prefs.cur = id; savePrefs();
     if (findOpen) closeFind();
@@ -922,7 +935,208 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
     fit(); save();
   }
 
-  function openText(text, name) {
+  // ---------- Outside data: lists, tables and headings become ideas ({ text, note, kids }) ----------
+  const MAX_ADD = 1000;
+  function parseDelimited(src, sep) {
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (q) { if (c === '"') { if (src[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"' && !f.trim()) { q = true; f = ''; }
+      else if (c === sep) { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    row.push(f); rows.push(row);
+    return rows.map(x => x.map(c => c.trim())).filter(x => x.some(Boolean));
+  }
+  // Returns rows when the text is a table. "force" is for files that say they are one.
+  function tableRows(src, force) {
+    const lines = src.split('\n').filter(l => l.trim());
+    if (lines.length > 1 && lines[0].includes('|') && isTableSep(lines[1]) && lines[1].includes('|'))
+      return lines.filter((l, i) => i !== 1).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+    const head = lines[0] || '';
+    const seps = ['\t', ',', ';'].filter(c => head.includes(c)).sort((a, b) => head.split(b).length - head.split(a).length);
+    if (force) return parseDelimited(src, seps[0] || ',');
+    if (LIST.test(head)) return null;
+    for (const sep of seps) {
+      if (sep !== '\t' && head.includes(sep + ' ')) continue; // "Hello, world" is a sentence, not a table
+      const rows = parseDelimited(src, sep);
+      if (rows.length > 1 && rows[0].length > 1 && rows.every(x => x.length === rows[0].length)) return rows;
+    }
+    return null;
+  }
+  // First column names the idea, the other columns become its notes.
+  function rowsToItems(rows) {
+    const head = rows[0] || [];
+    return rows.slice(1).map(row => {
+      const flat = row.map(c => c.replace(/\s*\n\s*/g, ' ')), at = flat.findIndex(Boolean);
+      const note = flat.map((c, i) => i !== at && c ? `- **${head[i] || 'Column ' + (i + 1)}:** ${c}` : '').filter(Boolean).join('\n');
+      return { text: flat[at], note, kids: [] };
+    });
+  }
+  function linesToItems(lines) {
+    const top = [], stack = []; let last = null;
+    for (const l of lines) {
+      if (!l.trim()) continue;
+      const m = l.match(LIST), indent = l.match(/^\s*/)[0].replace(/\t/g, '    ').length;
+      if (!m && last && last.listed && indent) { last.note = (last.note + '\n' + l.trim()).trim(); continue; }
+      const it = { text: (m ? m[3] : l).trim(), note: '', kids: [], listed: !!m };
+      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+      (stack.length ? stack[stack.length - 1].it.kids : top).push(it);
+      stack.push({ indent, it }); last = it;
+    }
+    return top;
+  }
+  function parseItems(text, name) {
+    const src = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const rows = tableRows(src, /\.(csv|tsv)$/i.test(name || ''));
+    if (rows) return rowsToItems(rows);
+    const top = [], stack = [], pre = []; let cur = null, fence = false;
+    for (const l of src.split('\n')) {
+      if (/^```/.test(l)) fence = !fence;
+      const h = !fence && l.match(/^(#{1,6})\s+(.*)$/);
+      if (!h) { if (cur) cur.note += l + '\n'; else pre.push(l); continue; }
+      cur = { text: h[2].trim().replace(/\s+#+$/, '') || 'Untitled', note: '', kids: [] };
+      while (stack.length && stack[stack.length - 1].lv >= h[1].length) stack.pop();
+      (stack.length ? stack[stack.length - 1].it.kids : top).push(cur);
+      stack.push({ lv: h[1].length, it: cur });
+    }
+    return [...linesToItems(pre), ...top];
+  }
+  const countItems = items => items.reduce((a, it) => a + 1 + countItems(it.kids), 0);
+  // Adds the ideas under a node. Call inside change() so it is one undo step. Returns how many were added.
+  function graft(pid, items) {
+    let n = 0;
+    (function walk(p, list) {
+      for (const it of list) {
+        if (n >= MAX_ADD) return;
+        const id = addChild(p), nd = N(id), long = it.text.length > 160;
+        nd.text = long ? it.text.slice(0, 157) + '…' : it.text;
+        nd.note = ((long ? it.text + '\n\n' : '') + it.note).trim();
+        n++; walk(id, it.kids);
+      }
+    })(pid, items);
+    return n;
+  }
+  const addedMsg = (n, total) => n < total ? `Added the first ${n} of ${total} ideas. The rest were left out to keep the map usable.` : `Added ${n} idea${n === 1 ? '' : 's'}.`;
+  function addItems(items) {
+    const total = countItems(items);
+    if (!total) { toast('Nothing to add there.'); return; }
+    const pid = sel, n = change(() => graft(pid, items));
+    select(pid);
+    if (n > 3) fit();
+    toast(addedMsg(n, total));
+  }
+  document.addEventListener('paste', e => {
+    if (editing || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea')) return;
+    const text = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (!text || !text.trim() || !sel) return;
+    e.preventDefault();
+    if (text.length > 5e6) { toast('That is too much to paste into a mind map.'); return; }
+    if (/^\s*[{[]\s*["{\]}]/.test(text)) {
+      try { validMap(JSON.parse(text)); } catch (err) { toast('Only Tangent maps can be pasted as JSON.'); return; }
+      openText(text, 'pasted map'); return;
+    }
+    addItems(parseItems(text));
+  });
+  $('#addIn').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    if (file.size > 5e6) { toast('That file is too big to add to a mind map.'); return; }
+    try { addItems(parseItems(await file.text(), file.name)); } catch (err) { toast('Could not read that file.'); }
+  });
+
+  // ---------- Maps inside links ----------
+  // #data=<URL-encoded list, table, outline or map file> is for other tools to build; #z=<compressed map> is what Copy link makes.
+  // Everything after # stays in the browser: it is never part of the request to the server.
+  const LINK_MAX = 5e6;
+  async function pump(bytes, stream, max = Infinity) {
+    const rd = new Blob([bytes]).stream().pipeThrough(stream).getReader(), parts = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) return new Blob(parts);
+      size += value.length;
+      if (size > max) { rd.cancel().catch(() => {}); throw new Error('The map in that link is too big.'); }
+      parts.push(value);
+    }
+  }
+  async function makeLink() {
+    // Short ids and whole-pixel positions keep the link small.
+    const ids = subtree(map.root), short = new Map(ids.map((id, i) => [id, i.toString(36)])), nodes = {};
+    for (const id of ids) {
+      const n = N(id), o = nodes[short.get(id)] = { text: n.text, x: Math.round(n.x), y: Math.round(n.y) };
+      if (n.note) o.note = n.note;
+      if (n.kids.length) o.kids = n.kids.map(k => short.get(k));
+      if (n.fold) o.fold = true;
+    }
+    const json = JSON.stringify({ app: 'tangent', v: 1, map: { v: 1, root: short.get(map.root), nodes } });
+    const u8 = new Uint8Array(await (await pump(json, new CompressionStream('deflate-raw'))).arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode(...u8.subarray(i, i + 8192));
+    const base = location.protocol === 'file:' ? 'https://jon.glass/tangent/' : location.origin + location.pathname;
+    return base + '#z=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function copyLink() {
+    if (typeof CompressionStream === 'undefined') { toast('This browser is too old to make a link. Export a map file instead.'); return; }
+    const link = makeLink();
+    try {
+      // The clipboard gets a promise, so Safari still counts this as part of the click.
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then(l => new Blob([l], { type: 'text/plain' })) })]);
+    } catch (e) {
+      // Clipboard refused: copy the older way, and if that fails too, show the link to copy by hand.
+      let l; try { l = await link; } catch (er) { toast('Could not make a link for this map.'); return; }
+      $('#linkOut').value = l; $('#linkDlg').showModal(); $('#linkOut').select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (er) {}
+      if (!ok) return;
+      $('#linkDlg').close();
+    }
+    const len = (await link).length;
+    toast(len > 8000 ? `Link copied, notes included. It is ${len.toLocaleString()} characters, and some apps cut long links, so a map file may be safer.` : 'Link copied. It holds the whole map, notes included.');
+  }
+  async function openFromHash() {
+    if (!/^#(data|z)=/.test(location.hash)) return;
+    const q = new URLSearchParams(location.hash.slice(1));
+    // Dropped from the address bar so a reload doesn't open a second copy.
+    history.replaceState(null, '', location.href.split('#')[0]);
+    try {
+      let text = q.get('data'), name = (q.get('name') || '').trim().slice(0, 80);
+      if (text === null) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('This browser is too old to open that link.');
+        try {
+          const bin = atob(q.get('z').replace(/-/g, '+').replace(/_/g, '/'));
+          text = await (await pump(Uint8Array.from(bin, c => c.charCodeAt(0)), new DecompressionStream('deflate-raw'), LINK_MAX)).text();
+          JSON.parse(text);
+        } catch (e) { throw /too big/.test(e.message) ? e : new Error('That link is damaged or was cut short.'); }
+      }
+      if (text.length > LINK_MAX) throw new Error('The map in that link is too big.');
+      if (!text.trim()) throw new Error('There is nothing in that link.');
+      if (/^\s*[{[]\s*["{\]}]/.test(text)) {
+        let m; try { m = JSON.parse(text); } catch (e) { throw new Error('That link is damaged or was cut short.'); }
+        validMap(m);
+      }
+      document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      openText(text, name || 'Shared map', true);
+    } catch (e) { toast(e.message || 'Could not open that link.'); }
+  }
+  $('#linkClose').onclick = () => $('#linkDlg').close();
+  $('#linkDlg').addEventListener('close', () => stage.focus({ preventScroll: true }));
+  addEventListener('hashchange', openFromHash);
+
+  function openText(text, name, anyText) {
+    // Tables, and lists with no headings, become a map named after the file.
+    const src = String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const isTable = /\.(csv|tsv)$/i.test(name || '');
+    if (isTable || (!/\.json$/i.test(name || '') && !/^\s*\{/.test(src) && !/^#{1,6}\s/m.test(src) && (anyText || src.split('\n').some(l => LIST.test(l))))) {
+      const items = parseItems(src, name), total = countItems(items);
+      if (!total) throw new Error('There are no rows in that file.');
+      switchTo(uid(), newMap((name || 'Imported').replace(/\.[a-z]+$/i, '')), false);
+      const n = graft(map.root, items);
+      render(); layout(); render(); fit(); writeNow();
+      toast(`Opened ${name || 'file'} as a new map. ` + addedMsg(n, total));
+      return;
+    }
     let m;
     const looksJson = /\.json$/i.test(name || '') || /^\s*\{/.test(text);
     if (looksJson) m = validMap(JSON.parse(text));
@@ -1167,6 +1381,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
     maps: showMaps,
     find: openFind,
     open() { $('#fileIn').click(); },
+    addFile() { $('#addIn').click(); },
     sample() { openSample(); },
     auto() { prefs.auto = !prefs.auto; savePrefs(); updateAuto(); if (prefs.auto) change(() => {}); toast(prefs.auto ? 'Auto layout on: the map tidies itself as you go.' : 'Auto layout off: nodes stay where you drag them.'); },
     tidy() { const s = JSON.stringify(map); pushUndo(s); layout(); render(); save(); },
@@ -1182,6 +1397,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
       change(() => fs.forEach(n => { delete n.fold; }));
       fit();
     },
+    link: copyLink,
     save: saveFile,
     md() { download(slug() + '.md', new Blob([toMarkdown()], { type: 'text/markdown' })); },
     png: exportPNG,
@@ -1239,6 +1455,7 @@ dialog#mapsDlg::backdrop { background: rgba(0, 0, 0, 0.45); }
     if (Object.keys(m.nodes).length === 1) { view.k = 1; const r = stage.getBoundingClientRect(); view.x = r.width / 2; view.y = r.height / 2; applyView(); }
   }
   stage.focus({ preventScroll: true });
+  openFromHash();
 })();
 </script>
 </body>

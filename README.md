@@ -17,6 +17,9 @@ Start with one idea in the middle and branch out. Every node can carry markdown 
 - Two tabs on the same map stay in step: a change in one shows up in the other (Undo gets your version back)
 - Save as a `.tangent.json` map file, export a markdown outline or a PNG image
 - Open a map file or any markdown file: headings become the branches and the text under each heading becomes its notes, so a markdown export opens straight back up
+- Paste (`⌘V`) a bulleted list, a markdown table or cells from a spreadsheet to add them under the selected idea, or use **Map → Add a file under this idea** for `.csv`, `.tsv`, `.md` and `.txt`. In a table, the first row is the header, the first column names each idea and the other columns become its notes. Up to 1,000 ideas at a time
+- Open a `.csv`, `.tsv` or bulleted-list file as a map of its own
+- **Export → Copy link to this map** puts the whole map, notes included, inside a link. Anyone with the link can read it, so treat it like the file
 - Drag the divider beside the notes to make the column wider or narrower (double-click resets it)
 - Light and dark themes
 - **Download** (top right) saves Tangent as one HTML file to run locally, offline
@@ -25,7 +28,19 @@ Start with one idea in the middle and branch out. Every node can carry markdown 
 
 Links: `?sample=1` opens the sample map.
 
-A single self-contained page with no build step. Open `index.html` or serve the folder over HTTPS. Nothing leaves your browser: your maps are saved in this browser's local storage, so export a map file for anything you want to keep or share.
+### Send data to Tangent in a link
+
+`https://jon.glass/tangent/#data=<URL-encoded text>` opens the text as a new map. It takes a bulleted list, a CSV or markdown table, a markdown outline or a Tangent map file. Add `&name=` to name the map when the text is a list or table.
+
+```python
+from urllib.parse import quote
+table = "Host,OS\nDC-01,Server 2022\nFILE-01,Server 2019"
+print("https://jon.glass/tangent/#data=" + quote(table, safe="") + "&name=Hosts")
+```
+
+Everything after the `#` stays in the browser and is not sent to the server. It can still end up in browser history and in any app you paste the link into. Some apps cut long links, so use a file for big maps.
+
+A single self-contained page with no build step. Open `index.html` or serve the folder over HTTPS. Nothing leaves your browser. Your maps are saved in this browser's local storage, so export a map file for anything you want to keep or share.
 
 ## License
 
